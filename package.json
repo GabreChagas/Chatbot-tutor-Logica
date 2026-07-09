@@ -1,0 +1,15 @@
+{
+  "name": "tutor-logica-openrouter",
+  "version": "1.0.0",
+  "description": "Tutor de Logica de Programacao usando LLM via OpenRouter",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "latest",
+    "dotenv": "latest",
+    "express": "latest"
+  }
+}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tutor de Lógica de Programação</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 850px;
+    margin: 32px auto;
+    padding: 0 16px;
+    color: #1f2937;
+  }
+  h1 { margin-bottom: 4px; }
+  p.subtitle { color: #6b7280; margin-top: 0; }
+
+  label {
+    display: block;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 130px;
+    font-size: 16px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  select {
+    padding: 8px;
+    font-size: 15px;
+    margin-right: 12px;
+  }
+
+  .campos-linha {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+  }
+
+  button:disabled {
+    background: #93c5fd;
+    cursor: not-allowed;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    background: #f1f5f9;
+    padding: 16px;
+    border-radius: 6px;
+    margin-top: 10px;
+  }
+
+  #erro {
+    color: #b91c1c;
+    margin-top: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧑‍🏫 Tutor de Lógica de Programação</h1>
+<p class="subtitle">Tire uma dúvida de lógica de programação e receba explicação, exemplo de código e um exercício para praticar.</p>
+
+<label for="duvida">Sua dúvida</label>
+<textarea id="duvida" placeholder="Ex.: Não entendo quando devo usar um laço 'for' e quando devo usar um 'while'."></textarea>
+
+<div class="campos-linha">
+  <div>
+    <label for="linguagem">Linguagem de exemplo</label>
+    <select id="linguagem">
+      <option value="JavaScript">JavaScript</option>
+      <option value="Python">Python</option>
+      <option value="Java">Java</option>
+      <option value="C">C</option>
+      <option value="Pseudocódigo">Pseudocódigo</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="nivel">Seu nível</label>
+    <select id="nivel">
+      <option value="iniciante">Iniciante</option>
+      <option value="intermediario">Intermediário</option>
+    </select>
+  </div>
+</div>
+
+<button onclick="enviar()" id="btnEnviar">Perguntar ao tutor</button>
+
+<div id="erro"></div>
+
+<h2>Resposta do tutor</h2>
+<pre id="resposta">A resposta aparecerá aqui.</pre>
+
+<script>
+  async function enviar() {
+    const duvida = document.getElementById("duvida").value;
+    const linguagem = document.getElementById("linguagem").value;
+    const nivel = document.getElementById("nivel").value;
+
+    const output = document.getElementById("resposta");
+    const erroBox = document.getElementById("erro");
+    const btn = document.getElementById("btnEnviar");
+
+    erroBox.style.display = "none";
+    erroBox.textContent = "";
+
+    if (!duvida.trim()) {
+      erroBox.textContent = "Escreva sua dúvida antes de enviar.";
+      erroBox.style.display = "block";
+      return;
+    }
+
+    output.textContent = "Consultando o tutor...";
+    btn.disabled = true;
+
+    try {
+      const response = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ duvida, linguagem, nivel })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        output.textContent = "A resposta aparecerá aqui.";
+        erroBox.textContent = data.erro || "Erro desconhecido.";
+        erroBox.style.display = "block";
+        return;
+      }
+
+      output.textContent = data.resposta;
+    } catch (error) {
+      output.textContent = "A resposta aparecerá aqui.";
+      erroBox.textContent = "Erro ao conectar com a API local. Verifique se o servidor está rodando.";
+      erroBox.style.display = "block";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
